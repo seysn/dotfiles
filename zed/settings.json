@@ -1,0 +1,67 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run the `open default settings` command
+// from the command palette or from `Zed` application menu.
+{
+  "title_bar": {
+    "show_sign_in": false
+  },
+  "icon_theme": "Catppuccin Latte",
+  "cli_default_open_behavior": "new_window",
+  "disable_ai": true,
+  "project_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "git_panel": {
+    "tree_view": false,
+    "dock": "left"
+  },
+  "theme": "GitHub Dark Default",
+  "helix_mode": true,
+  "outline_panel": {
+    "dock": "right",
+  },
+  "ui_font_size": 15,
+  "buffer_font_size": 15,
+  "ui_font_family": "Monaspace Krypton",
+  "buffer_font_family": "Monaspace Krypton",
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": true,
+    "show_parameter_hints": true,
+    "show_other_hints": true,
+  },
+  "languages": {
+    "Python": {
+      "formatter": {
+        "external": {
+          "command": "ruff",
+          "arguments": ["format", "-"],
+        },
+      },
+      // "format_on_save": "on"
+    },
+    "Rust": {
+      "format_on_save": "on",
+    },
+  },
+  // "features": {
+  //   "edit_prediction_provider": "none",
+  //   "copilot": false
+  // },
+  "agent": {
+    "dock": "right",
+    "enabled": false,
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+  },
+}

@@ -1,0 +1,38 @@
+[[language]]
+name = "python"
+# formatter = { command = "bash", args = ["-c", "ruff check --fix - | ruff format -"] }
+formatter = { command = "ruff", args = ["format", "-"] }
+auto-format = true
+# language-servers = ["ty", "ruff"]
+language-servers = ["pylsp", "ty", "ruff"]
+
+[[language]]
+name = "rust"
+formatter = { command = "cargo fmt" }
+auto-format = true
+
+[[language]]
+name = "json"
+formatter = { command = "biome", args = ["format", "--use-editorconfig=true", "--stdin-file-path", "buffer.json"] }
+auto-format = true
+# indent = { tab-width = 4, unit = "    " }
+
+[[language]]
+name = "jsonc"
+auto-format = true
+formatter = { command = "biome", args = ["format", "--use-editorconfig=true", "--stdin-file-path", "buffer.jsonc"] }
+# indent = { tab-width = 4, unit = "    " }
+
+[language-server.basedpyright]
+command = "basedpyright-langserver"
+args = ["--stdio"]
+
+[language-server.rust-analyzer.config]
+check.command = "clippy"
+assist.preferSelf = true
+inlayHints.lifetimeElisionHints.enable = "skip_trivial"
+inlayHints.bindingModeHints.enable = true
+
+[language-server.vscode-json-language-server.config]
+json = { validate = { enable = true }, format = { enable = false } }
+# provideFormatter = false
