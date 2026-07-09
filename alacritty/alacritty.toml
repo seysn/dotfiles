@@ -1,0 +1,26 @@
+[font]
+size = 13.0
+
+[font.bold]
+family = "Monaspace Krypton"
+style = "Bold"
+
+[font.bold_italic]
+family = "Monaspace Krypton"
+style = "Bold Italic"
+
+[font.italic]
+family = "Monaspace Krypton"
+style = "Italic"
+
+[font.normal]
+family = "Monaspace Krypton"
+style = "Regular"
+
+[colors.primary]
+background = "#000000"
+
+[keyboard]
+bindings = [
+   { key = "N", mods = "Control", action = "SpawnNewInstance" }
+]
