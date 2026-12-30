@@ -58,6 +58,7 @@ input {
 environment {
     DISPLAY ":0"
     SSH_AUTH_SOCK "/run/user/1001/keyring/ssh"
+    LC_TIME "en_GB.UTF-8"
 }
 
 hotkey-overlay {
@@ -69,7 +70,7 @@ hotkey-overlay {
 // The built-in laptop monitor is usually called "eDP-1".
 // Find more information on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Outputs
-output "Iiyama North America PL2730H 1153612112962" {
+output "iiyama Corporation PL2730H 1153612112962" {
     focus-at-startup
 
     // Resolution and, optionally, refresh rate of the output.
@@ -258,6 +259,7 @@ window-rule {
     // since this is the default config, and we want no false positives.
     // You can get away with just app-id="wezterm" if you want.
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
+
     default-column-width {}
 }
 
@@ -267,20 +269,49 @@ window-rule {
     // - host Firefox (app-id is "firefox")
     // - Flatpak Firefox (app-id is "org.mozilla.firefox")
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+
     open-floating true
 }
 
 window-rule {
+    match app-id="awakened-poe-trade" // title=""
+
+    open-fullscreen false
+    open-floating true
+    tiled-state false
+    default-floating-position x=0 y=0 relative-to="bottom-left"
+    geometry-corner-radius 0
+    focus-ring {
+    	off
+    }
+    shadow {
+     	off
+    }
+    opacity 0.85
+    draw-border-with-background false
+    clip-to-geometry false
+}
+
+window-rule {
     match app-id="firefox"
+
     open-maximized true
 }
 
 // Floating Noctalia settings window.
 window-rule {
   match app-id="dev.noctalia.Noctalia"
+
   open-floating true
   default-column-width { fixed 1080; }
   default-window-height { fixed 920; }
+}
+
+// Always confine mouse inside steam games
+window-rule {
+    match app-id=r#"^steam_app_"#
+
+    grab-mouse-when-focused true
 }
 
 binds {
@@ -306,7 +337,6 @@ binds {
     // Super+Alt+L { spawn "hyprlock"; }
     // Super+Alt+L { spawn-sh "qs -c noctalia-shell ipc call lockScreen lock"; }
     Mod+Alt+L { spawn-sh "noctalia msg session lock"; }
-    Mod+Alt+P { power-off-monitors; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
@@ -372,11 +402,21 @@ binds {
     Mod+Shift+U         { move-column-to-workspace-down; }
     Mod+Shift+I         { move-column-to-workspace-up; }
 
-    Mod+O { toggle-overview; }
+    // Open/close the Overview: a zoomed-out view of workspaces and windows.
+    // You can also move the mouse into the top-left hot corner,
+    // or do a four-finger swipe up on a touchpad.
+    //
+    // This is a release bind.
+    // Press and release Mod by itself to trigger it.
+    Mod {
+        release { toggle-overview; }
+    }
 
-    // Alternatively, there are commands to move just a single window:
-    // Mod+Ctrl+Page_Down { move-window-to-workspace-down; }
-    // ...
+    // Move a column to a new workspace inserted right below or above the current one.
+    Mod+Ctrl+Shift+Page_Down { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+Page_Up   { move-column-to-new-workspace-above; }
+    Mod+Ctrl+Shift+U         { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+I         { move-column-to-new-workspace-above; }
 
     Mod+Ctrl+Page_Down { move-workspace-down; }
     Mod+Ctrl+Page_Up   { move-workspace-up; }
@@ -450,9 +490,20 @@ binds {
     Mod+R { switch-preset-column-width; }
     Mod+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
+
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
+
+    // While maximize-column leaves gaps and borders around the window,
+    // maximize-window-to-edges doesn't: the window expands to the edges of the screen.
+    // This bind corresponds to normal window maximizing,
+    // e.g. by double-clicking on the titlebar.
+    Mod+M { maximize-window-to-edges; }
+
     Mod+C { center-column; }
+
+    // Center all fully visible columns on screen.
+    Mod+Ctrl+C { center-visible-columns; }
 
     // Finer width adjustments.
     // This command can also:
@@ -473,6 +524,11 @@ binds {
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
+    // Toggle tabbed column display mode.
+    // Windows in this column will appear as vertical tabs,
+    // rather than stacked on top of each other.
+    Mod+W { toggle-column-tabbed-display; }
+
     // Actions to switch layouts.
     // Note: if you uncomment these, make sure you do NOT have
     // a matching layout switch hotkey configured in xkb options above.
@@ -481,12 +537,50 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    Print { screenshot; }
+    // You can also use a release bind to switch the layout.
+    // This is better than using an xkb option because this release bind
+    // still lets the applications use Alt+Shift+X hotkeys.
+    // Alt+Shift {
+    //     release { switch-layout "next"; }
+    // }
+    
+    Print { spawn "noctalia" "msg" "screenshot-annotate"; }
+    // Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
+    // Ctrl+Print { spawn "noctalia" "msg" "screenshot-fullscreen"; }
+    // Alt+Print { spawn "noctalia" "msg" "screenshot-region"; }
+
+    // When starting a window screencast, you can pick a special
+    // "niri Dynamic Cast Target" stream. Then, use the following binds
+    // to change what it shows without having to restart the stream.
+    //
+    // https://niri-wm.github.io/niri/Screencasting.html#dynamic-screencast-target
+    Mod+Alt+M { set-dynamic-cast-monitor; }  // Show the focused monitor.
+    Mod+Alt+W { set-dynamic-cast-window; }   // Show the focused window.
+    Mod+Alt+C { clear-dynamic-cast-target; } // Clear (show nothing).
+
+    // Applications such as remote-desktop clients and software KVM switches may
+    // request that niri stops processing the keyboard shortcuts defined here
+    // so they may, for example, forward the key presses as-is to a remote machine.
+    // It's a good idea to bind an escape hatch to toggle the inhibitor,
+    // so a buggy application can't hold your session hostage.
+    //
+    // The allow-inhibiting=false property can be applied to other binds as well,
+    // which ensures niri always processes them, even when an inhibitor is active.
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // Shortcuts to move focus between layer-shell panels
+    // that can be focused on-demand.
+    Ctrl+Alt+Tab { focus-panel-next; }
+    Ctrl+Alt+Shift+Tab { focus-panel-previous; }
 
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Mod+Shift+E { quit; }
     Ctrl+Alt+Delete { quit; }
+
+    // Powers off the monitors. To turn them back on, do any input like
+    // moving the mouse or pressing any other key.
+    Mod+Alt+P { power-off-monitors; }
 }
 
